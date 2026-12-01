@@ -19,6 +19,7 @@ const ProductPage = ({
   onClearFilter,
   page = 1,
   onPageChange,
+  disablePagination = false,
 }) => {
   const dispatch = useDispatch();
   const cartItems = useSelector((state) => state.cart.cartItems || []);
@@ -63,12 +64,13 @@ const ProductPage = ({
     });
   }, [allProducts, searchQuery, activeCategory]);
 
-  // ── Step 2: Paginate the filtered list ──
-  const totalPages = Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
+  // ── Step 2: Paginate the filtered list (skipped when disablePagination) ──
+  const totalPages = disablePagination ? 1 : Math.ceil(filteredProducts.length / ITEMS_PER_PAGE);
   const pagedProducts = useMemo(() => {
+    if (disablePagination) return filteredProducts;
     const start = (page - 1) * ITEMS_PER_PAGE;
     return filteredProducts.slice(start, start + ITEMS_PER_PAGE);
-  }, [filteredProducts, page]);
+  }, [filteredProducts, page, disablePagination]);
 
   const addToCart = (product) => dispatch(add(product));
 
